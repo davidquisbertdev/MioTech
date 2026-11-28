@@ -49,6 +49,8 @@ Variables (`.env` o `.env.local`, nunca se suben):
 - `components/icons.tsx` — `<Icon name>`; iconos SVG propios de trazo 1.75. Agrega aquí los nuevos, no uses emoji ni glifos.
 - `lib/sales.ts` — `summarize(orders, period, today)` y `periodRange`: lógica pura del panel (7d / 30d / mes, comparación con el periodo previo).
 - `lib/membership.ts` — `PLAN` (US$ 50 al mes, 14 días de prueba), `membershipInfo(store)`, `WARN_DAYS = 7`.
+- `components/customer-picker.tsx` — selector de cliente con búsqueda por nombre o celular.
+- `lib/deliveries.ts` — `groupDeliveries`: agrupa por punto de entrega y, aparte, por tipo (envío a otra ciudad, domicilio…).
 - `lib/format.ts` — dinero (`Bs`, locale `es-BO`) y fechas. `lib/labels.ts` — etiquetas en español de estados. `lib/site.ts` — URL y textos SEO.
 
 ## Modelo de datos (inferido del cliente; el esquema SQL no está en el repo)
@@ -66,7 +68,7 @@ Variables (`.env` o `.env.local`, nunca se suben):
 
 ## Convenciones
 
-- **Fechas**: Bolivia es UTC-4 fijo (`America/La_Paz`). Usa los helpers de `lib/format.ts` (`todayISO`, `boliviaDay`, `shiftISO`, `fmtDay`…); no uses `new Date()` crudo para decidir "hoy".
+- **Fechas**: Bolivia es UTC-4 fijo (`America/La_Paz`). Usa los helpers de `lib/format.ts` (`todayISO`, `boliviaDay`, `shiftISO`, `fmtDay`…); no uses `new Date()` crudo para decidir "hoy". `lives.live_date` es `timestamptz`: guárdala con `fromBoliviaInput` y muéstrala con `fmtDateTime`. `lives` no tiene `created_at`.
 - **Multi-tienda**: toda consulta filtra por `store.id`. Las relaciones de Supabase pueden llegar como objeto o como arreglo: normaliza con `one(rel)`.
 - **Estilos**: tokens en `app/globals.css` (`brand-*`, `bg`, `surface`, `sunken`, `ink`, `muted`, `line`, `side`, y estados `ok|warn|info|danger` con `-soft`). Dos temas por `data-theme`: `fucsia` (por defecto) y `azul`. Usa los tokens y las clases `.btn`, `.btn-primary|soft|ghost|danger`, `.input`, `.panel`, `.panel-head`, `.link`, `.link-danger`, `.th`, `.td`, `.num`, `.skeleton`; no colores sueltos de Tailwind.
 - **Tipografía**: Bricolage Grotesque solo en `h1` y `.font-display`; Figtree en lo demás. Números con `.num` (tabulares).
@@ -82,7 +84,7 @@ Variables (`.env` o `.env.local`, nunca se suben):
 
 ## Estado y pendientes
 
-- Rama de trabajo: `feat/seguridad-landing-configuracion` (rediseño, fix de login, seguridad, configuración, landing/demo/SEO). Falta fusionarla a `main`.
+- Rediseño, fix de login, seguridad, configuración y landing/demo/SEO ya están en `main`.
 - No hay pasarela de pago: la membresía se renueva coordinando con Mio (se cambia `subscription_expires_at` a mano en Supabase).
 - Las pantallas con sesión no tienen pruebas automáticas; se verifican a mano con una cuenta real.
 - El plugin de diseño `impeccable` (marketplace `pbakaus/impeccable`) se usó como guía; es configuración por usuario en `~/.claude/settings.json`, no del repo.
