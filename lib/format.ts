@@ -104,3 +104,9 @@ export const moneyShort = (n: number) =>
   n >= 1000
     ? `${(n / 1000).toLocaleString('es-BO', { maximumFractionDigits: 1 })} mil`
     : n.toLocaleString('es-BO', { maximumFractionDigits: 0 })
+
+/** Valor para un input datetime-local con la hora actual de Bolivia. */
+export const nowBoliviaInput = () => new Date(Date.now() - 4 * 3600_000).toISOString().slice(0, 16)
+
+/** Lo escrito en un datetime-local, entendido como hora de Bolivia (UTC-4). */
+export const fromBoliviaInput = (local: string) => `${local}:00-04:00`

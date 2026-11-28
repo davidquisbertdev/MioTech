@@ -4,17 +4,13 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/components/auth-provider'
 import { Empty, ErrorMsg, Field, ListSkeleton, PageHeader } from '@/components/ui'
 import { Icon } from '@/components/icons'
-import { fmtDateTime, todayISO } from '@/lib/format'
+import { fmtDateTime, fromBoliviaInput, nowBoliviaInput } from '@/lib/format'
 
 export default function LivesPage() {
   const { store, isAdmin } = useAuth()
   const [rows, setRows] = useState<any[] | null>(null)
   const [title, setTitle] = useState('')
-  const [date, setDate] = useState(() => {
-    const now = new Date()
-    now.setMinutes(now.getMinutes() - now.getTimezoneOffset())
-    return now.toISOString().slice(0, 16)
-  })
+  const [date, setDate] = useState(nowBoliviaInput)
   const [err, setErr] = useState('')
 
   const load = useCallback(async () => {
@@ -27,7 +23,7 @@ export default function LivesPage() {
   async function add(e: React.FormEvent) {
     e.preventDefault()
     if (!store) return
-    const { error } = await supabase.from('lives').insert({ store_id: store.id, title: title.trim() || null, live_date: date })
+    const { error } = await supabase.from('lives').insert({ store_id: store.id, title: title.trim() || null, live_date: fromBoliviaInput(date) })
     if (error) return setErr(error.message)
     setTitle(''); setErr(''); load()
   }

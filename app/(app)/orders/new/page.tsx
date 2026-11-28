@@ -5,14 +5,31 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/components/auth-provider'
 import { ErrorMsg, Field, PageHeader } from '@/components/ui'
 import { Icon } from '@/components/icons'
-import { money, todayISO } from '@/lib/format'
+import { CustomerPicker, type CustomerOption } from '@/components/customer-picker'
+import { fmtDateTime, money } from '@/lib/format'
 
 type Item = { description: string; quantity: number | string; unit_price: number | string }
+
+/** Todos los clientes de la tienda, por páginas (Supabase corta en 1000 filas). */
+async function fetchCustomers(storeId: string) {
+  const out: CustomerOption[] = []
+  for (let from = 0; ; from += 1000) {
+    const { data } = await supabase
+      .from('customers')
+      .select('id, full_name, phone')
+      .eq('store_id', storeId)
+      .order('full_name')
+      .order('id')
+      .range(from, from + 999)
+    out.push(...((data ?? []) as CustomerOption[]))
+    if (!data || data.length < 1000) return out
+  }
+}
 
 export default function NewOrder() {
   const { store } = useAuth()
   const router = useRouter()
-  const [customers, setCustomers] = useState<any[]>([])
+  const [customers, setCustomers] = useState<CustomerOption[] | null>(null)
   const [lives, setLives] = useState<any[]>([])
   const [customerId, setCustomerId] = useState('')
   const [newCustomer, setNewCustomer] = useState(false)
@@ -27,13 +44,12 @@ export default function NewOrder() {
 
   useEffect(() => {
     if (!store) return
-    supabase.from('customers').select('id, full_name, phone').eq('store_id', store.id).order('full_name')
-      .then(({ data }) => setCustomers(data ?? []))
+    fetchCustomers(store.id).then(setCustomers)
     supabase.from('lives').select('id, title, live_date').eq('store_id', store.id).order('live_date', { ascending: false }).limit(30)
       .then(({ data }) => {
         setLives(data ?? [])
-        const today = (data ?? []).find((l) => l.live_date === todayISO())
-        if (today) setLiveId(today.id)
+        // Queda elegido el live más reciente; «Sin live» sigue disponible como primera opción.
+        setLiveId(data?.[0]?.id ?? '')
       })
   }, [store])
 
@@ -123,15 +139,21 @@ export default function NewOrder() {
             </Field>
           </div>
         ) : (
-          <select className="input" value={customerId} onChange={(e) => setCustomerId(e.target.value)} aria-label="Cliente">
-            <option value="">Elige un cliente…</option>
-            {customers.map((x) => <option key={x.id} value={x.id}>{x.full_name}{x.phone ? ` · ${x.phone}` : ''}</option>)}
-          </select>
+          <CustomerPicker
+            customers={customers}
+            value={customerId}
+            onChange={setCustomerId}
+            onCreate={(query) => {
+              const isPhone = /^[\d\s+()-]+$/.test(query)
+              setC({ ...c, full_name: isPhone ? '' : query, phone: isPhone ? query : '' })
+              setNewCustomer(true)
+            }}
+          />
         )}
         <Field label="Live de origen">
           <select className="input" value={liveId} onChange={(e) => setLiveId(e.target.value)}>
             <option value="">Sin live</option>
-            {lives.map((l) => <option key={l.id} value={l.id}>{l.title || 'Live'} · {l.live_date}</option>)}
+            {lives.map((l) => <option key={l.id} value={l.id}>{l.title || 'Live'} · {fmtDateTime(l.live_date)}</option>)}
           </select>
         </Field>
       </section>
