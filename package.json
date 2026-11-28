@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",
-    "next": "latest",
+    "next": "^16.4.6",
     "react": "latest",
     "react-dom": "latest"
   },
