@@ -1,3 +1,4 @@
+import { groupDeliveries } from './deliveries'
 import { shiftISO } from './format'
 import type { PaidOrder } from './sales'
 
@@ -47,9 +48,15 @@ export function demoQueues(today: string) {
   }
 }
 
+const point = (name: string) => ({ delivery_type: 'delivery_point', delivery_point_id: name, delivery_points: { name } })
+
 export function demoDeliveries() {
   return {
-    today: { a: { name: 'Plaza 24 de Septiembre', orders: [row(1030, 'Daniela Rojas', 210), row(1031, 'Andrea Vargas', 150)] } },
-    tomorrow: { b: { name: 'Terminal Bimodal', orders: [row(1033, 'Jhoselin Choque', 99)] } },
+    today: groupDeliveries([
+      row(1030, 'Daniela Rojas', 210, point('Plaza 24 de Septiembre')),
+      row(1031, 'Andrea Vargas', 150, point('Plaza 24 de Septiembre')),
+      row(1028, 'Rosa Condori', 160, { delivery_type: 'intercity_shipping', delivery_city: 'Cochabamba' }),
+    ]),
+    tomorrow: groupDeliveries([row(1033, 'Jhoselin Choque', 99, point('Terminal Bimodal'))]),
   }
 }

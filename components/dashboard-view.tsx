@@ -6,11 +6,12 @@ import { Icon, type IconName } from '@/components/icons'
 import { SalesChart } from '@/components/sales-chart'
 import { DELIVERY_LABEL, STATUS_LABEL } from '@/lib/labels'
 import { fmtDate, fmtDay, money } from '@/lib/format'
+import type { Grouped } from '@/lib/deliveries'
 import { PERIODS, type Period, type Ranked, type SalesSummary } from '@/lib/sales'
 
 type Row = any
 export type Queues = { unpaid: Row[]; prep: Row[]; missing: Row[]; deliver: Row[] }
-export type Grouped = Record<string, { name: string; orders: Row[] }>
+export type { Grouped }
 export type Deliveries = { today: Grouped; tomorrow: Grouped }
 
 const one = (rel: any) => (Array.isArray(rel) ? rel[0] : rel)
@@ -158,7 +159,8 @@ function Queue({ id, title, hint, icon, tone, rows, extra }: { id?: string; titl
 }
 
 function DeliveryDay({ title, date, groups }: { title: string; date: string; groups: Grouped }) {
-  const entries = Object.entries(groups)
+  // Primero los puntos de entrega; después envíos y demás tipos.
+  const entries = Object.entries(groups).sort(([, a], [, b]) => a.order - b.order || a.name.localeCompare(b.name, 'es'))
   const count = entries.reduce((s, [, g]) => s + g.orders.length, 0)
   return (
     <section className="panel">
@@ -175,7 +177,7 @@ function DeliveryDay({ title, date, groups }: { title: string; date: string; gro
           {entries.map(([key, g]) => (
             <div key={key} className="px-4 py-3">
               <p className="flex items-center gap-1.5 text-sm font-semibold">
-                <Icon name="pin" size={15} className="text-brand-600" />
+                <Icon name={g.icon} size={15} className="text-brand-600" />
                 {g.name}
                 <span className="num font-normal text-muted">· {g.orders.length}</span>
               </p>
@@ -185,6 +187,9 @@ function DeliveryDay({ title, date, groups }: { title: string; date: string; gro
                     <span className="min-w-0 truncate">
                       <OrderRef id={o.id} n={o.order_number} />
                       <span className="ml-2">{one(o.customers)?.full_name}</span>
+                      {o.delivery_type === 'intercity_shipping' && o.delivery_city && (
+                        <span className="text-muted"> · {o.delivery_city}</span>
+                      )}
                     </span>
                     <span className="num shrink-0 text-xs text-muted">{money(o.total)}</span>
                   </li>

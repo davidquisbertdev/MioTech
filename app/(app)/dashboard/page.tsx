@@ -2,11 +2,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/components/auth-provider'
-import { DashboardView, type Deliveries, type Grouped, type Queues } from '@/components/dashboard-view'
+import { DashboardView, type Deliveries, type Queues } from '@/components/dashboard-view'
+import { groupDeliveries } from '@/lib/deliveries'
 import { shiftISO, todayISO, tomorrowISO } from '@/lib/format'
 import { HISTORY_DAYS, PERIODS, summarize, type PaidOrder, type Period } from '@/lib/sales'
-
-const one = (rel: any) => (Array.isArray(rel) ? rel[0] : rel)
 
 /** Trae todos los pedidos cobrados desde una fecha, página por página. */
 async function fetchPaid(storeId: string, fromISO: string) {
@@ -76,7 +75,7 @@ export default function Dashboard() {
 
     supabase
       .from('orders')
-      .select('id, order_number, total, customers(full_name), delivery_date, delivery_point_id, delivery_points(name)')
+      .select('id, order_number, total, customers(full_name), delivery_date, delivery_type, delivery_city, delivery_point_id, delivery_points(name)')
       .eq('store_id', store.id)
       .in('delivery_date', [today, tomorrow])
       .in('status', ['prepared', 'dispatched'])
@@ -84,14 +83,11 @@ export default function Dashboard() {
       .then(({ data, error }) => {
         if (!alive) return
         if (error) fail()
-        const groups = { today: {} as Grouped, tomorrow: {} as Grouped }
-        for (const o of data ?? []) {
-          const g = o.delivery_date === today ? groups.today : groups.tomorrow
-          const key = o.delivery_point_id ?? '__other__'
-          if (!g[key]) g[key] = { name: one(o.delivery_points)?.name || 'Sin punto de entrega', orders: [] }
-          g[key].orders.push(o)
-        }
-        setDeliveries(groups)
+        const rows = data ?? []
+        setDeliveries({
+          today: groupDeliveries(rows.filter((o) => o.delivery_date === today)),
+          tomorrow: groupDeliveries(rows.filter((o) => o.delivery_date === tomorrow)),
+        })
       })
 
     return () => { alive = false }
