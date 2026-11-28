@@ -243,7 +243,7 @@ export default function OrderDetail() {
               </select>
             </Field>
           )}
-          {(del.delivery_type === 'delivery' || del.delivery_type === 'intercity_shipping') && (
+          {del.delivery_type === 'delivery' && (
             <Field label="Dirección"><input className="input" value={del.delivery_address} onChange={(e) => setDel({ ...del, delivery_address: e.target.value })} /></Field>
           )}
           {del.delivery_type === 'intercity_shipping' && (
@@ -254,7 +254,7 @@ export default function OrderDetail() {
             <Field label="Desde"><input className="input" type="time" value={del.delivery_time_from} onChange={(e) => setDel({ ...del, delivery_time_from: e.target.value })} /></Field>
             <Field label="Hasta"><input className="input" type="time" value={del.delivery_time_to} onChange={(e) => setDel({ ...del, delivery_time_to: e.target.value })} /></Field>
           </div>
-          <Field label="Notas de entrega"><input className="input" value={del.delivery_notes} onChange={(e) => setDel({ ...del, delivery_notes: e.target.value })} /></Field>
+          <Field label="Notas de entrega"><textarea className="input" rows={3} value={del.delivery_notes} onChange={(e) => setDel({ ...del, delivery_notes: e.target.value })} /></Field>
           <button className="btn btn-primary" disabled={saving}>Guardar entrega</button>
         </form>
       </div>
