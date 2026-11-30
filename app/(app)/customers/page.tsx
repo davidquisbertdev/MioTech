@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/components/auth-provider'
@@ -118,7 +119,7 @@ export default function CustomersPage() {
             <tbody className="divide-y divide-line">
               {filtered.map((r) => (
                 <tr key={r.id} className="transition-colors duration-150 hover:bg-brand-50">
-                  <td className="px-4 py-2.5 font-semibold">{r.full_name}</td>
+                  <td className="px-4 py-2.5"><Link href={`/customers/${r.id}`} className="link font-semibold">{r.full_name}</Link></td>
                   <td className="px-4 py-2.5 text-muted">
                     {r.phone && <a className="link inline-flex items-center gap-1" href={whatsappLink(r.phone)} target="_blank" rel="noreferrer" title="Abrir WhatsApp"><Icon name="chat" size={14} />{r.phone}</a>}
                     {r.tiktok_username && <span className="ml-2">{r.tiktok_username}</span>}
@@ -126,7 +127,8 @@ export default function CustomersPage() {
                   <td className="px-4 py-2.5 text-muted">{r.city ?? '—'}</td>
                   <td className="px-4 py-2.5 text-right">{month[r.id]?.orders_count ?? 0}</td>
                   <td className="px-4 py-2.5 text-right font-semibold">{money(month[r.id]?.total_amount)}</td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="whitespace-nowrap px-4 py-2.5 text-right">
+                    <Link href={`/customers/${r.id}`} className="link mr-4">Historial</Link>
                     <button className="link" onClick={() => { setErr(''); setForm({ id: r.id, full_name: r.full_name, phone: r.phone ?? '', tiktok_username: r.tiktok_username ?? '', city: r.city ?? '', notes: r.notes ?? '' }) }}>Editar</button>
                   </td>
                 </tr>

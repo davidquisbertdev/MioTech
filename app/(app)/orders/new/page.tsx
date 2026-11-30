@@ -44,7 +44,12 @@ export default function NewOrder() {
 
   useEffect(() => {
     if (!store) return
-    fetchCustomers(store.id).then(setCustomers)
+    fetchCustomers(store.id).then((list) => {
+      setCustomers(list)
+      // /orders/new?cliente=<id> llega desde el perfil del cliente.
+      const preset = new URLSearchParams(window.location.search).get('cliente')
+      if (list.some((x) => x.id === preset)) setCustomerId(preset!)
+    })
     supabase.from('lives').select('id, title, live_date').eq('store_id', store.id).order('live_date', { ascending: false }).limit(30)
       .then(({ data }) => {
         setLives(data ?? [])

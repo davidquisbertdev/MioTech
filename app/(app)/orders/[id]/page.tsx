@@ -106,7 +106,7 @@ export default function OrderDetail() {
           </Link>
           <h1 className="text-3xl font-extrabold">Pedido #{o.order_number}</h1>
           <p className="mt-1 text-sm">
-            {o.customers?.full_name}
+            <Link href={`/customers/${o.customer_id}`} className="link">{o.customers?.full_name}</Link>
             {o.customers?.tiktok_username && <span className="text-muted"> · {o.customers.tiktok_username}</span>}
             {wa && <> · <a className="link inline-flex items-center gap-1 align-bottom" href={wa} target="_blank" rel="noreferrer"><Icon name="chat" size={14} />WhatsApp {o.customers.phone}</a></>}
           </p>

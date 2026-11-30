@@ -34,6 +34,7 @@ Variables (`.env` o `.env.local`, nunca se suben):
 | `/dashboard` | Panel de ventas (home de la app). |
 | `/orders`, `/orders/new`, `/orders/[id]` | Lista, alta y detalle de pedidos. |
 | `/customers`, `/lives`, `/delivery-points` | Catálogos de la tienda. |
+| `/customers/[id]` | Perfil del cliente: historial de compras y total por mes. `/orders/new?cliente=<id>` preselecciona al cliente. |
 | `/team` | Solo admin. Crea usuarios con la edge function `create_employee`. |
 | `/settings` | Membresía (días restantes), tienda, cuenta, tema, cerrar sesión. |
 
@@ -49,6 +50,7 @@ Variables (`.env` o `.env.local`, nunca se suben):
 - `components/icons.tsx` — `<Icon name>`; iconos SVG propios de trazo 1.75. Agrega aquí los nuevos, no uses emoji ni glifos.
 - `lib/sales.ts` — `summarize(orders, period, today)` y `periodRange`: lógica pura del panel (7d / 30d / mes, comparación con el periodo previo).
 - `lib/membership.ts` — `PLAN` (US$ 50 al mes, 14 días de prueba), `membershipInfo(store)`, `WARN_DAYS = 7`.
+- `components/customer-profile.tsx` + `lib/customer-history.ts` — vista y cálculo del historial de un cliente ("compra" = pagado y no cancelado).
 - `components/customer-picker.tsx` — selector de cliente con búsqueda por nombre o celular.
 - `lib/deliveries.ts` — `groupDeliveries`: agrupa por punto de entrega y, aparte, por tipo (envío a otra ciudad, domicilio…).
 - `lib/format.ts` — dinero (`Bs`, locale `es-BO`) y fechas. `lib/labels.ts` — etiquetas en español de estados. `lib/site.ts` — URL y textos SEO.
