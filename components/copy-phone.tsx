@@ -35,7 +35,7 @@ export function CopyPhone({ phone, className = '' }: { phone?: string | null; cl
       type="button"
       title={label}
       aria-label={`${label} ${phone}`}
-      className={`inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-sunken hover:text-ink ${done ? "!text-ok" : ""} ${className}`}
+      className={`inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted transition-colors hover:bg-sunken hover:text-ink ${done ? "!text-ok" : ""} ${className}`}
       onClick={async (e) => {
         e.preventDefault()
         e.stopPropagation()
