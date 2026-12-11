@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/components/auth-provider'
 import { Badge, Empty, ListSkeleton, OrderLink, PageHeader, SearchInput } from '@/components/ui'
 import { Icon } from '@/components/icons'
+import { CopyPhone } from '@/components/copy-phone'
 import { DELIVERY_LABEL, PAYMENT_LABEL, STATUS_LABEL } from '@/lib/labels'
 import { fmtDateTime, money } from '@/lib/format'
 
@@ -117,7 +118,7 @@ export default function OrdersPage() {
                   {/* Móvil: lista */}
                   <ul className="divide-y divide-line sm:hidden">
                     {ords.map((r) => (
-                      <li key={r.id}>
+                      <li key={r.id} className="relative">
                         <Link href={`/orders/${r.id}`} className="block px-4 py-3 active:bg-brand-50">
                           <div className="flex items-baseline justify-between gap-3">
                             <span className="min-w-0 truncate text-sm">
@@ -126,12 +127,13 @@ export default function OrdersPage() {
                             </span>
                             <span className="num shrink-0 text-sm font-semibold">{money(r.total)}</span>
                           </div>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 ${r.customers?.phone ? 'pr-10' : ''}`}>
                             <Badge value={r.payment_status} label={PAYMENT_LABEL[r.payment_status]} />
                             <Badge value={r.status} label={STATUS_LABEL[r.status]} />
                             <span className="ml-auto text-xs text-muted">{fmtDateTime(r.created_at)}</span>
                           </div>
                         </Link>
+                        <CopyPhone phone={r.customers?.phone} className="absolute bottom-0.5 right-1" />
                       </li>
                     ))}
                   </ul>
@@ -154,7 +156,9 @@ export default function OrdersPage() {
                         {ords.map((r) => (
                           <tr key={r.id} className="cursor-pointer transition-colors duration-150 hover:bg-brand-50" onClick={() => router.push(`/orders/${r.id}`)}>
                             <td className="td"><OrderLink id={r.id} n={r.order_number} /></td>
-                            <td className="td font-medium">{r.customers?.full_name}</td>
+                            <td className="td font-medium">
+                              <span className="inline-flex items-center gap-1">{r.customers?.full_name}<CopyPhone phone={r.customers?.phone} className="!min-h-8 !w-8" /></span>
+                            </td>
                             <td className="td"><Badge value={r.payment_status} label={PAYMENT_LABEL[r.payment_status]} /></td>
                             <td className="td"><Badge value={r.status} label={STATUS_LABEL[r.status]} /></td>
                             <td className="td text-muted">{DELIVERY_LABEL[r.delivery_type]}</td>

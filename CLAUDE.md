@@ -46,6 +46,7 @@ Variables (`.env` o `.env.local`, nunca se suben):
 - `components/shell.tsx` — barra lateral (escritorio), cabecera + navegación inferior (móvil), aviso de vencimiento.
 - `components/dashboard-view.tsx` — vista presentacional del panel (props, sin datos). La usan `/dashboard` (datos reales) y `/demo` (`demo` desactiva enlaces).
 - `components/sales-chart.tsx` — gráfico de barras SVG propio (sin librería), con teclado y tooltip.
+- `components/copy-phone.tsx` — `CopyPhone`: botón de un clic para copiar el celular del cliente (usado en `/orders` y detalle de pedido; detiene la propagación para filas clicables).
 - `components/ui.tsx` — `Badge`, `PageHeader`, `Field`, `Empty`, `ErrorMsg`, `OkMsg`, `ListSkeleton`, `Splash`, `OrderLink`, `SearchInput`.
 - `components/icons.tsx` — `<Icon name>`; iconos SVG propios de trazo 1.75. Agrega aquí los nuevos, no uses emoji ni glifos.
 - `lib/sales.ts` — `summarize(orders, period, today)` y `periodRange`: lógica pura del panel (7d / 30d / mes, comparación con el periodo previo).

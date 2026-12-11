@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/components/auth-provider'
 import { Badge, Empty, ErrorMsg, Field, ListSkeleton } from '@/components/ui'
 import { Icon } from '@/components/icons'
+import { CopyPhone } from '@/components/copy-phone'
 import { DELIVERY_LABEL, FIELD_LABEL, PAYMENT_LABEL, STATUS_LABEL, VALUE_LABEL } from '@/lib/labels'
 import { fmtDateTime, money, toLocalInput, whatsappLink } from '@/lib/format'
 
@@ -108,7 +109,7 @@ export default function OrderDetail() {
           <p className="mt-1 text-sm">
             <Link href={`/customers/${o.customer_id}`} className="link">{o.customers?.full_name}</Link>
             {o.customers?.tiktok_username && <span className="text-muted"> · {o.customers.tiktok_username}</span>}
-            {wa && <> · <a className="link inline-flex items-center gap-1 align-bottom" href={wa} target="_blank" rel="noreferrer"><Icon name="chat" size={14} />WhatsApp {o.customers.phone}</a></>}
+            {wa && <> · <a className="link inline-flex items-center gap-1 align-bottom" href={wa} target="_blank" rel="noreferrer"><Icon name="chat" size={14} />WhatsApp {o.customers.phone}</a><CopyPhone phone={o.customers.phone} className="!min-h-8 !w-8 align-middle" /></>}
           </p>
           {o.lives && <p className="text-xs text-muted">{o.lives.title || 'Live'} · {fmtDateTime(o.lives.live_date)}</p>}
         </div>
