@@ -127,13 +127,13 @@ export default function OrdersPage() {
                             </span>
                             <span className="num shrink-0 text-sm font-semibold">{money(r.total)}</span>
                           </div>
-                          <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 ${r.customers?.phone ? 'pr-10' : ''}`}>
+                          <div className={`mt-1.5 flex flex-wrap items-center gap-1.5 ${r.customers?.phone ? 'pr-8' : ''}`}>
                             <Badge value={r.payment_status} label={PAYMENT_LABEL[r.payment_status]} />
                             <Badge value={r.status} label={STATUS_LABEL[r.status]} />
                             <span className="ml-auto text-xs text-muted">{fmtDateTime(r.created_at)}</span>
                           </div>
                         </Link>
-                        <CopyPhone phone={r.customers?.phone} className="absolute bottom-0.5 right-1" />
+                        <CopyPhone phone={r.customers?.phone} className="absolute bottom-2 right-3" />
                       </li>
                     ))}
                   </ul>
@@ -157,7 +157,7 @@ export default function OrdersPage() {
                           <tr key={r.id} className="cursor-pointer transition-colors duration-150 hover:bg-brand-50" onClick={() => router.push(`/orders/${r.id}`)}>
                             <td className="td"><OrderLink id={r.id} n={r.order_number} /></td>
                             <td className="td font-medium">
-                              <span className="inline-flex items-center gap-1">{r.customers?.full_name}<CopyPhone phone={r.customers?.phone} className="!min-h-8 !w-8" /></span>
+                              <span className="inline-flex items-center gap-1">{r.customers?.full_name}<CopyPhone phone={r.customers?.phone} /></span>
                             </td>
                             <td className="td"><Badge value={r.payment_status} label={PAYMENT_LABEL[r.payment_status]} /></td>
                             <td className="td"><Badge value={r.status} label={STATUS_LABEL[r.status]} /></td>
